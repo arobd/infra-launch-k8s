@@ -1,6 +1,6 @@
 # infra-launch-k8s
 
-Infrastructure launching with Kubernetes template repository for deploying Node.js web applications with monitoring stack.
+Infrastructure launching with Kubernetes template repository for deploying web applications with monitoring stack.
 
 ## Overview
 
