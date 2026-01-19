@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: format-webapp-configmap
+data:
+  NODE_ENV: dev
+  REACT_APP_SSO_SERVICE_URL: https://stgsso-widget.mycompany.com/

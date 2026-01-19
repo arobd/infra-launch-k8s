@@ -1,0 +1,8 @@
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: format-webapp-ingress
+  annotations:
+    kubernetes.io/ingress.global-static-ip-name: format-webapp-stg-ip
+    networking.gke.io/managed-certificates: format-webapp-stg-cert
+    

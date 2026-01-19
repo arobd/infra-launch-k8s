@@ -1,0 +1,7 @@
+apiVersion: networking.gke.io/v1beta1
+kind: ManagedCertificate
+metadata:
+  name: format-webapp-stg-cert
+spec:
+  domains:
+    - stg.formatmycompany.com

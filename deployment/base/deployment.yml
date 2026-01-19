@@ -1,0 +1,45 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: format-webapp-deployment
+spec:
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 25%
+  selector:
+    matchLabels:
+      app: format-webapp
+  template:
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: format-webapp-container
+          envFrom:
+            - configMapRef:
+                name: format-webapp-configmap
+          env:
+            - name: CACHE_HOST
+              valueFrom:
+                secretKeyRef:
+                  name: cache
+                  key: host
+          image: IMAGE_PLACEHOLDER
+          resources:
+            limits:
+              memory: 1Gi
+              cpu: 500m
+            requests:
+              memory: 512Mi
+              cpu: 150m
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 8080
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8080
+            initialDelaySeconds: 10
+            periodSeconds: 5
+            successThreshold: 1

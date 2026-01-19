@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: format-webapp-configmap
+data:
+  NODE_ENV: prd
+  REACT_APP_SSO_SERVICE_URL: https://sso-widget.mycompany.com/

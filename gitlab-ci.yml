@@ -1,0 +1,94 @@
+image: gcr.io/cloud-builders/kubectl
+
+services:
+  - docker:18.09.9-dind
+
+variables:
+  DOCKER_HOST: tcp://localhost:2375
+
+stages:
+  - build_and_test
+  - deploy_dev
+  - deploy_stg
+  - deploy_prd
+
+.install_deps: &install_deps |
+  # download & install kustomize
+  apt-get update && apt-get install -y make
+  curl -sLO https://github.com/kubernetes-sigs/kustomize/releases/download/kustomize%2Fv3.5.4/kustomize_v3.5.4_linux_amd64.tar.gz
+  tar zxvf kustomize_v3.5.4_linux_amd64.tar.gz && mv ./kustomize /usr/bin
+
+build_and_test:
+  image: node:lts-alpine3.9
+  stage: build_and_test
+  cache:
+    key: 'format-webapp-cache'
+    paths:
+      - node_modules/
+  script:
+    # we are keeping some limitations on old space size
+    - export NODE_OPTIONS=--max_old_space_size=512
+    - npm install --no-audit
+    - npm run lint
+    # to avoid issues when npm sass build fails
+    - npm uninstall node-sass && npm install node-sass
+    - npm run build
+    - npm run test-client-coverage
+  coverage: /All\sfiles.*?\s+(\d+.\d+)/
+  artifacts:
+    paths:
+      - build/
+  only:
+    refs:
+      - master
+      - merge_request
+
+deploy_dev:
+  stage: deploy_dev
+  dependencies:
+    - build_and_test
+  script:
+    - *install_deps
+    - apt-get install -y docker.io
+    - docker login -u _json_key --password-stdin https://gcr.io < ${GCLOUD_SA_KEY}
+    # Configure
+    - make configure cluster=gke-dev-aj7x project=mycomapny-format-dev location="--zone asia-southeast1-a"
+    # Start the process
+    - make publish_dev
+    # Deploy to dev cluster
+    - make install_dev
+  only:
+    refs:
+      - master
+
+deploy_stg:
+  stage: deploy_stg
+  when: manual
+  dependencies:
+    - deploy_dev
+  script:
+    - *install_deps
+    # Configure
+    - make configure cluster=gke-stg-q8lh project=mycomapny-format-stg location="--region asia-southeast1"
+    # Start the process
+    - make publish_stg
+    # Deploy to stg cluster
+    - make install_stg
+  only:
+    refs:
+      - master
+
+deploy_prd:
+  stage: deploy_prd
+  dependencies:
+    - deploy_stg
+  script:
+    - *install_deps
+    # Configure
+    - make configure cluster=prd-format-cluster project=mycomapny-format-prd location="--region asia-southeast1"
+    # Start the process
+    - make publish_prd
+    # Deploy to prd cluster
+    - make install_prd
+  only:
+    - tags

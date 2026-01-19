@@ -1,0 +1,7 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: format-webapp-ingress
+  annotations:
+    kubernetes.io/ingress.global-static-ip-name: format-webapp-dev-ip
+    networking.gke.io/managed-certificates: format-webapp-dev-cert

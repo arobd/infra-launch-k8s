@@ -1,0 +1,11 @@
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: format-grafana-ingress
+  namespace: format-monitoring
+  annotations:
+    kubernetes.io/ingress.global-static-ip-name: format-monitoring-stg-ip
+spec:
+  backend:
+    serviceName: format-grafana-service
+    servicePort: 3000
