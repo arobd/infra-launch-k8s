@@ -1,4 +1,4 @@
-# infra-launch-k8s
+# Infra Launch k8s
 
 Infrastructure launching with Kubernetes template repository for deploying web applications with monitoring stack.
 
