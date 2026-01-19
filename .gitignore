@@ -1,0 +1,41 @@
+# Kubernetes temporary files
+*.tmp
+*.swp
+*.swo
+*~
+
+# Helm charts dependencies and packages
+charts/*/charts/
+*.tgz
+
+# Kustomize build output
+kustomization.yaml.bak
+
+# Secrets and sensitive data
+*secret*.yaml
+*secret*.yml
+*.key
+*.crt
+*.pem
+
+# Terraform state files (if using Terraform with K8s)
+*.tfstate
+*.tfstate.*
+.terraform/
+.terraform.lock.hcl
+
+# Local development/testing
+.env
+.env.local
+kubeconfig
+kubeconfig.*
+*.kubeconfig
+
+# Generated/compiled files
+*.pyc
+__pycache__/
+node_modules/
+
+# OS files
+.DS_Store
+Thumbs.db
